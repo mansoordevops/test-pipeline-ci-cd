@@ -50,28 +50,42 @@ pipeline {
             }
         }
 
+        
         stage('Update Manifest Repo') {
             steps {
                 dir('manifest-workspace') {
-                    withCredentials([usernamePassword(credentialsId: 'github-cred', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+                    // Clone the manifest repository
+                    git branch: "${MANIFEST_BRANCH}",
+                        credentialsId: "${GIT_CREDENTIALS_ID}",
+                        url: "${MANIFEST_REPO}"
+
+                    withCredentials([usernamePassword(
+                        credentialsId: "${GIT_CREDENTIALS_ID}",
+                        usernameVariable: 'GH_USER',
+                        passwordVariable: 'GH_TOKEN'
+                    )]) {
                         sh """
-                            # Configure remote URL with properly escaped variables for pushing
-                            git remote set-url origin https://\${GH_USER}:\${GH_TOKEN}@github.com/mansoordevops/test-pipeline-ci-cd.git
-                            
-                            # Fetch and rebase to get any latest changes from remote
-                            git pull --rebase origin main
-                            
-                            # Perform sed update, commit, and push
-                            sed -i '/name: maker/{n;s|image:.*|image: mandevsecops/maker:${env.BUILD_NUMBER}|}' manifests/deployment.yaml
+                            # Pull latest changes
+                            git pull --rebase origin ${MANIFEST_BRANCH}
+
+                            # Update Docker image tag
+                            sed -i '/name: maker/{n;s|image:.*|image: ${DOCKER_IMAGE}:${env.BUILD_NUMBER}|}' manifests/deployment.yaml
+
+                            # Configure Git identity
                             git config user.name "mansoordevops"
                             git config user.email "muhammedmansoor.zoople@gmail.com"
-                            git commit -am "chore(manifest): update maker image tag to ${env.BUILD_NUMBER} [skip ci]"
-                            git push origin main
+
+                            # Commit and push
+                            git add manifests/deployment.yaml
+                            git commit -m "chore(manifest): update maker image tag to ${env.BUILD_NUMBER} [skip ci]"
+
+                            git push origin ${MANIFEST_BRANCH}
                         """
                     }
                 }
             }
         }
+
     }
 
     post {
