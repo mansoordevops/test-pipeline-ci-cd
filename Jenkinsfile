@@ -40,7 +40,7 @@ pipeline {
                         sh """
                             echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
                             
-                            docker build -t ${DOCKER_IMAGE}:${env.BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest Dockerfile maker
+                            docker build -t ${DOCKER_IMAGE}:${env.BUILD_NUMBER} -t ${DOCKER_IMAGE}:latest .
                             
                             docker push ${DOCKER_IMAGE}:${env.BUILD_NUMBER}
                             docker push ${DOCKER_IMAGE}:latest
@@ -62,7 +62,7 @@ pipeline {
                             git pull --rebase origin main
                             
                             # Perform sed update, commit, and push
-                            sed -i '/name: maker/{n;s|image:.*|image: 8089278330/maker:${env.BUILD_NUMBER}|}' manifests/deployment.yaml
+                            sed -i '/name: maker/{n;s|image:.*|image: mandevsecops/maker:${env.BUILD_NUMBER}|}' manifests/deployment.yaml
                             git config user.name "mansoordevops"
                             git config user.email "muhammedmansoor.zoople@gmail.com"
                             git commit -am "chore(manifest): update maker image tag to ${env.BUILD_NUMBER} [skip ci]"
