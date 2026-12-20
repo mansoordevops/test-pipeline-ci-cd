@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: maker
-          image: mandevsecops/maker:7
+          image: mandevsecops/maker:8
           imagePullPolicy: Always
           ports:
             - containerPort: 80
