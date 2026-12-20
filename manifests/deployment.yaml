@@ -1,26 +1,19 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: maker-deployment
-  namespace: production
   labels:
     app: maker
-    tier: frontend
 spec:
   replicas: 2
   selector:
     matchLabels:
       app: maker
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
   template:
     metadata:
       labels:
         app: maker
-        tier: frontend
     spec:
       containers:
         - name: maker
@@ -28,7 +21,6 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 80
-              protocol: TCP
           resources:
             requests:
               cpu: "100m"
@@ -48,5 +40,3 @@ spec:
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
-      restartPolicy: Always
-
